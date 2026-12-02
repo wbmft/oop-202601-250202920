@@ -63,3 +63,17 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: Aset yang dikembalikan pukul 11:00 sudah bebas pukul 11:00, jadi peminjam berikutnya boleh langsung mulai. Jadwal berurutan tanpa jeda bisa dipakai penuh.
 - Dampak ke kode: JadwalPeminjaman.bentrok memakai kondisi baru.mulai < lama.selesai DAN lama.mulai < baru.selesai (perbandingan ketat, isBefore).
 - Tes yang membuktikan: BatasBentrokTest (selesaiSamaDenganMulai, mulaiSamaDenganSelesaiPeminjamanLama, mulaiSamaTetapBentrok, selesaiSamaTetapBentrok, rentangPersisSamaBentrok).
+
+## A-05: batas waktu bentrok
+- Pertanyaan: 09:00-11:00 dan 11:00-13:00 pada aset yang sama bentrok atau tidak?
+- Keputusan: Tidak bentrok. Rentang dianggap setengah terbuka: mulai termasuk, selesai tidak termasuk.
+- Alasan: Peminjam kedua baru memakai aset tepat saat peminjam pertama selesai, jadi tidak ada waktu yang dipakai bersamaan. Ini juga memungkinkan peminjaman beruntun tanpa jeda.
+- Dampak ke kode: JadwalPeminjaman.bentrok memakai isBefore (bukan isBefore atau isEqual).
+- Tes yang membuktikan: BatasWaktuMinggu09Test.selesaiSamaDenganMulaiTidakBentrok
+
+## A-06: status yang menempati jadwal dan dihitung kuota
+- Pertanyaan: Apakah peminjaman berstatus DITOLAK atau DIBATALKAN masih menempati jadwal? Apakah DIAJUKAN dihitung dalam kuota?
+- Keputusan: DITOLAK dan DIBATALKAN tidak menempati jadwal. DIAJUKAN menempati jadwal tetapi tidak dihitung dalam kuota laptop. Kuota hanya menghitung DISETUJUI dan DIPINJAM.
+- Alasan: Peminjaman yang ditolak atau dibatalkan tidak akan terjadi, jadi aset harus bebas untuk orang lain. DIAJUKAN tetap menempati jadwal agar dua pengajuan pada slot yang sama tidak lolos bersamaan. Kuota mengikuti aturan pasti no. 5 yang hanya menyebut DISETUJUI atau DIPINJAM.
+- Dampak ke kode: JadwalPeminjaman.menempatiJadwal dan JadwalPeminjaman.laptopAktif.
+- Tes yang membuktikan: BatasWaktuMinggu09Test (tesDitolak..., tesDibatalkan..., tesDiajukan...)

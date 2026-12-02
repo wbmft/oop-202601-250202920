@@ -1,6 +1,10 @@
 package id.ac.upb.asetpinjam.jadwal;
 
+import id.ac.upb.asetpinjam.exception.KuotaHabisException;
+import id.ac.upb.asetpinjam.exception.PeminjamanBentrokException;
+import id.ac.upb.asetpinjam.model.JenisAset;
 import id.ac.upb.asetpinjam.model.Peminjaman;
+import id.ac.upb.asetpinjam.model.StatusPeminjaman;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -40,14 +44,11 @@ public class JadwalPeminjaman {
      * Definisi "bentrok" di batas waktu (selesai sama dengan mulai) adalah KEPUTUSAN ANDA (docs/asumsi.md).
      */
     public boolean bentrok(Peminjaman baru) {
-        if (baru == null) {
-            throw new IllegalArgumentException("Peminjaman baru tidak boleh null");
-        }
-        String kodeAset = baru.getAset().getKode();
         return daftar.stream()
-                .filter(lama -> lama.getAset().getKode().equals(kodeAset))
-                .anyMatch(lama -> baru.getMulai().isBefore(lama.getSelesai())
-                        && lama.getMulai().isBefore(baru.getSelesai()));
+                .filter(this::menempatiJadwal)
+                .filter(p -> p.getAset().getKode().equals(baru.getAset().getKode()))
+                .anyMatch(p -> baru.getMulai().isBefore(p.getSelesai())
+                        && p.getMulai().isBefore(baru.getSelesai()));
     }
 
     /** TODO minggu 7: semua peminjaman, diurutkan menurut waktu mulai (gunakan Comparator). */
@@ -74,6 +75,26 @@ public class JadwalPeminjaman {
      * aktif (status DISETUJUI atau DIPINJAM) dan mengajukan laptop lagi: KuotaHabisException.
      */
     public void ajukan(Peminjaman baru) {
-        throw new UnsupportedOperationException("TODO minggu 9: ajukan");
+        if (bentrok(baru)) {
+            throw new PeminjamanBentrokException(baru.getAset().getKode());
+        }
+        if (baru.getAset().getJenis() == JenisAset.LAPTOP && laptopAktif(baru) >= kuotaLaptop()) {
+            throw new KuotaHabisException(baru.getPeminjam().id(), kuotaLaptop());
+        }
+        daftar.add(baru);
+    }
+
+    private long laptopAktif(Peminjaman baru) {
+        return daftar.stream()
+                .filter(p -> p.getPeminjam().id().equals(baru.getPeminjam().id()))
+                .filter(p -> p.getAset().getJenis() == JenisAset.LAPTOP)
+                .filter(p -> p.getStatus() == StatusPeminjaman.DISETUJUI
+                        || p.getStatus() == StatusPeminjaman.DIPINJAM)
+                .count();
+    }
+
+    private boolean menempatiJadwal(Peminjaman p) {
+        return p.getStatus() != StatusPeminjaman.DITOLAK
+                && p.getStatus() != StatusPeminjaman.DIBATALKAN;
     }
 }
