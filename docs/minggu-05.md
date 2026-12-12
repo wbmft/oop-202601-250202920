@@ -5,7 +5,7 @@ Bobot: Quiz 2%, Praktikum 1%.
 ## Tujuan
 
 - Memilih antara abstract class dan interface.
-- Mengimplementasikan interface.
+- Mengimplementasikan interface. 
 
 ## Yang dikerjakan
 
