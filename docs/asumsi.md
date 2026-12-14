@@ -77,3 +77,17 @@ Tambahkan di sini keputusan lain yang Anda ambil: rumus denda progresif, perubah
 - Alasan: Peminjaman yang ditolak atau dibatalkan tidak akan terjadi, jadi aset harus bebas untuk orang lain. DIAJUKAN tetap menempati jadwal agar dua pengajuan pada slot yang sama tidak lolos bersamaan. Kuota mengikuti aturan pasti no. 5 yang hanya menyebut DISETUJUI atau DIPINJAM.
 - Dampak ke kode: JadwalPeminjaman.menempatiJadwal dan JadwalPeminjaman.laptopAktif.
 - Tes yang membuktikan: BatasWaktuMinggu09Test (tesDitolak..., tesDibatalkan..., tesDiajukan...)
+
+## A-07: batas waktu bentrok
+- Pertanyaan: 09:00-11:00 dan 11:00-13:00 pada aset yang sama bentrok atau tidak?
+- Keputusan: Tidak bentrok.
+- Alasan: Peminjaman pertama sudah berakhir tepat saat yang kedua mulai.
+- Dampak ke kode: JadwalPeminjaman.bentrok
+- Tes yang membuktikan: BatasBentrokTest.selesaiSamaDenganMulai
+
+## A-08: pemetaan hierarki aset ke satu tabel
+- Pertanyaan: Bagaimana menyimpan Ruang, Laptop, dan AlatLab (subclass dari Aset) di database?
+- Keputusan: Satu tabel `aset` dengan kolom `jenis` sebagai pembeda. Kolom khusus tiap jenis (kapasitas, spesifikasi, nomor_inventaris, laboratorium, tingkat_risiko) dibiarkan NULL untuk jenis lain. Skema dari dosen tidak diubah.
+- Alasan: Skema sudah tersedia dan query paling sederhana (tanpa join antar tabel jenis). Kekurangannya ada kolom NULL, tetapi jumlah jenis hanya tiga sehingga masih masuk akal.
+- Dampak ke kode: JdbcAsetDAO.simpan mengisi kolom sesuai tipe objek (instanceof), JdbcAsetDAO.petakan memakai AsetFactory.buat berdasarkan kolom jenis.
+- Tes yang membuktikan: Minggu11DaoTest (simpanLaluCariRuang, simpanLaluCariLaptop).
